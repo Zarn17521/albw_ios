@@ -16,73 +16,72 @@ struct ContentView: View {
     @State private var showingImporter = false
     @State private var gameDataStatus = "Game data not imported"
     @State private var importError: String?
+    @State private var touchStatus = "Touch Screen: ready"
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 18) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("A LINK BETWEEN WORLDS")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .tracking(2)
-                            .foregroundStyle(.cyan)
-                        Text("ALBW iOS")
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                    }
-                    Spacer()
-                    Image(systemName: "gamecontroller.fill")
-                        .font(.system(size: 30))
-                        .foregroundStyle(.cyan)
-                }
+        GeometryReader { geometry in
+            let screenHeight = min(geometry.size.height - 76, (geometry.size.width - 14) / 3)
+            let safeScreenHeight = max(120, screenHeight)
 
-                MetalPreview()
-                    .frame(maxWidth: .infinity)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .overlay(alignment: .center) {
-                        VStack(spacing: 8) {
-                            Image(systemName: "cube.transparent")
-                                .font(.system(size: 34))
-                            Text("Metal renderer test surface")
-                                .font(.headline)
-                            Text("Game engine not connected yet")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+            ZStack {
+                Color.black.ignoresSafeArea()
+                VStack(spacing: 12) {
+                    header
+                    HStack(spacing: 14) {
+                        ScreenPanel(title: "TOP SCREEN", subtitle: "Main gameplay", aspect: 5.0 / 3.0)
+                            .frame(width: safeScreenHeight * 5.0 / 3.0, height: safeScreenHeight)
+
+                        ScreenPanel(title: "BOTTOM SCREEN", subtitle: touchStatus, aspect: 4.0 / 3.0)
+                            .frame(width: safeScreenHeight * 4.0 / 3.0, height: safeScreenHeight)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                touchStatus = "Touch Screen: tapped"
+                            }
+                            .gesture(
+                                DragGesture(minimumDistance: 4)
+                                    .onChanged { value in
+                                        touchStatus = String(
+                                            format: "Touch: %.0f, %.0f",
+                                            value.location.x,
+                                            value.location.y
+                                        )
+                                    }
+                                    .onEnded { _ in
+                                        touchStatus = "Touch Screen: ready"
+                                    }
+                            )
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    HStack(spacing: 12) {
+                        Text(gameDataStatus)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Button {
+                            showingImporter = true
+                        } label: {
+                            Label("Import Game Data", systemImage: "folder")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 9)
+                                .background(Color.cyan, in: Capsule())
+                                .foregroundStyle(.black)
                         }
-                        .allowsHitTesting(false)
                     }
 
-                Text(gameDataStatus)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Button {
-                    showingImporter = true
-                } label: {
-                    Label("Import Game Data Folder", systemImage: "folder.badge.plus")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color.cyan, in: RoundedRectangle(cornerRadius: 14))
-                        .foregroundStyle(.black)
+                    if let importError {
+                        Text(importError)
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                            .lineLimit(2)
+                    }
                 }
-
-                Text("Select your own legally obtained game data. Files are copied locally and are never uploaded.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if let importError {
-                    Text(importError)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Spacer(minLength: 0)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
             }
-            .padding(22)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .fileImporter(
             isPresented: $showingImporter,
@@ -90,6 +89,27 @@ struct ContentView: View {
             allowsMultipleSelection: false,
             onCompletion: handleImport
         )
+    }
+
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("THE LEGEND OF ZELDA")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(.cyan)
+                Text("A Link Between Worlds")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+            }
+            Spacer()
+            Text("DUAL SCREEN")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.2)
+                .foregroundStyle(.cyan)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .overlay(Capsule().stroke(Color.cyan.opacity(0.6), lineWidth: 1))
+        }
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
@@ -105,8 +125,9 @@ struct ContentView: View {
                 in: .userDomainMask,
                 appropriateFor: nil,
                 create: true
-            ).appendingPathComponent("ALBW", isDirectory: true)
-             .appendingPathComponent("GameData", isDirectory: true)
+            )
+            .appendingPathComponent("ALBW", isDirectory: true)
+            .appendingPathComponent("GameData", isDirectory: true)
 
             try FileManager.default.createDirectory(
                 at: destination.deletingLastPathComponent(),
@@ -116,11 +137,46 @@ struct ContentView: View {
                 try FileManager.default.removeItem(at: destination)
             }
             try FileManager.default.copyItem(at: source, to: destination)
-            gameDataStatus = "Imported locally: \(source.lastPathComponent)"
+            gameDataStatus = "Imported: \(source.lastPathComponent)"
             importError = nil
         } catch {
             importError = "Import failed: \(error.localizedDescription)"
         }
+    }
+}
+
+private struct ScreenPanel: View {
+    let title: String
+    let subtitle: String
+    let aspect: CGFloat
+
+    var body: some View {
+        VStack(spacing: 6) {
+            MetalPreview()
+                .aspectRatio(aspect, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay {
+                    VStack(spacing: 5) {
+                        Image(systemName: title == "TOP SCREEN" ? "gamecontroller.fill" : "hand.tap.fill")
+                            .font(.system(size: 24))
+                            .foregroundStyle(.cyan)
+                        Text(title)
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .tracking(1)
+                        Text("Renderer ready · Engine pending")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.secondary)
+                    }
+                    .allowsHitTesting(false)
+                }
+            Text(subtitle)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(7)
+        .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.12), lineWidth: 1))
     }
 }
 
