@@ -143,11 +143,16 @@ private struct MetalPreview: UIViewRepresentable {
     }
 
     final class Renderer: NSObject, MTKViewDelegate {
+        private var commandQueue: MTLCommandQueue?
+
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
         func draw(in view: MTKView) {
+            if commandQueue == nil {
+                commandQueue = view.device?.makeCommandQueue()
+            }
             guard let pass = view.currentRenderPassDescriptor,
-                  let commandBuffer = view.device?.makeCommandQueue()?.makeCommandBuffer(),
+                  let commandBuffer = commandQueue?.makeCommandBuffer(),
                   let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass) else {
                 return
             }
