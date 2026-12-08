@@ -16,3 +16,9 @@ jobs:
         run: xcodebuild -version
       - name: Run Swift package tests
         run: swift test
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate iOS project
+        run: xcodegen generate
+      - name: Build iOS simulator app
+        run: xcodebuild -project ALBW.xcodeproj -scheme ALBWiOSApp -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
