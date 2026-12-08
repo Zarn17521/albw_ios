@@ -1,0 +1,24 @@
+name: ALBW
+options:
+  minimumXcodeGenVersion: 2.38.0
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  ALBWiOSApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/ALBWiOSApp
+      - path: Sources/ALBWiOSCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zarn17521.albwios
+        PRODUCT_NAME: ALBW
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "ALBW"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        CODE_SIGNING_ALLOWED: NO
