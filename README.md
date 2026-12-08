@@ -2,11 +2,13 @@
 
 An independent iOS adaptation project for the open-source `albw-native` port.
 
-**Target:** iPhone 15 (A16, arm64/arm64e), landscape, Metal, touch-first controls, 30/60 FPS pacing.
+**Target:** iPhone 15 (A16, arm64/arm64e), landscape, dual-screen 3DS-style layout, Metal, touch-first controls, 30/60 FPS pacing.
 
 ## Project status
 
-This repository is an iOS foundation, not a playable port yet. The upstream project currently targets Linux and uses SDL3/OpenGL; its game code has a 32-bit memory/layout assumption. iOS integration therefore needs a deliberate architecture/ABI compatibility investigation before game code can be linked. A Metal view or successful CI build alone does not mean the game is running.
+This repository is an iOS foundation, not a playable port yet. The app now contains two separate Metal presentation surfaces in a landscape dual-screen layout: a larger 5:3 top screen and a 4:3 touch screen. The lower panel accepts local tap and drag gestures as an input-shell test. These are presentation/input placeholders; the game engine is not connected and no gameplay is available yet.
+
+The upstream project currently targets Linux and uses SDL3/OpenGL; its game code has a 32-bit memory/layout assumption. iOS integration therefore needs a deliberate architecture/ABI compatibility investigation before game code can be linked. A Metal view or successful CI build alone does not mean the game is running.
 
 ## Principles
 
@@ -20,12 +22,13 @@ This repository is an iOS foundation, not a playable port yet. The upstream proj
 ## Planned milestones
 
 1. **Foundation:** iOS project structure, arm64 build checks, CI, and architecture notes.
-2. **Platform layer:** lifecycle, file access, touch input, orientation, and save locations.
-3. **Renderer:** Metal presentation path and a verified frame loop.
-4. **Core compatibility:** resolve the upstream 32-bit assumptions and port only the required interfaces.
-5. **Game integration:** load user-provided data locally and reach the title screen.
-6. **Device validation:** test on iPhone 15 A16 at 30 FPS, then evaluate 60 FPS.
-7. **Optional integration:** ZN's Library adapter after the above gates pass.
+2. **Dual-screen shell:** separate top and touch-screen Metal surfaces, landscape sizing, and touch gesture capture.
+3. **Platform layer:** lifecycle, file access, touch input mapping, orientation, and save locations.
+4. **Renderer:** replace placeholder clears with the game's actual frame output.
+5. **Core compatibility:** resolve the upstream 32-bit assumptions and port only the required interfaces.
+6. **Game integration:** load user-provided data locally and reach the title screen.
+7. **Device validation:** test on iPhone 15 A16 at 30 FPS, then evaluate 60 FPS.
+8. **Optional integration:** ZN's Library adapter after the above gates pass.
 
 ## Upstream
 
@@ -35,4 +38,4 @@ The upstream README documents the supported European release and its own build r
 
 ## Build
 
-The initial CI validates the Swift/iOS foundation only. It does not build a playable IPA yet.
+The CI validates the Swift/iOS shell and simulator target only. It does not build a playable IPA yet.
